@@ -7,8 +7,9 @@ class userpost(userpostIn):
     id: int
 
 class CommentIn(BaseModel):
-    post_id:int
     body:str
+    post_id:int
+    
 
 class Comment(CommentIn):
     id:int

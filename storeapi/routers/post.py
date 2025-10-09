@@ -28,7 +28,11 @@ async def create_Comment(comment_in: CommentIn):
     if not existing_post:
         raise HTTPException(status_code=404, detail="post not found")
     data = comment_in.model_dump()
-    last_record_id = len(comment_table) + 1
+    last_record_id = len(comment_table) 
     new_comment = {**data, "id": last_record_id}  # correct id assignment
     comment_table[last_record_id] = new_comment
     return new_comment
+
+@router.get("/post/{post_id}/comments", response_model=list[Comment])
+async def get_comments_on_post(post_id: int):  
+    return [comment for comment in comment_table.values() if comment["post_id"] == post_id] #-> list comprehension
