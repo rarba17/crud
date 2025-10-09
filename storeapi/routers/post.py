@@ -1,0 +1,34 @@
+from fastapi import APIRouter, HTTPException
+from storeapi.models.post import userpost, userpostIn, Comment, CommentIn
+
+
+router = APIRouter()
+post_table = {}
+comment_table = {}
+
+def find_post(post_id:int):
+    return post_table.get(post_id)
+
+
+@router.post("/post", response_model=userpost)
+async def create_post(post: userpostIn):
+    data = post.model_dump()
+    last_record_id = len(post_table) + 1  # start IDs at 1 for clarity
+    new_post = {**data, "id": last_record_id}  # use variable, not string
+    post_table[last_record_id] = new_post
+    return new_post
+
+@router.get("/post", response_model=list[userpost])
+async def get_all_post():
+    return list(post_table.values())
+
+@router.post("/Comment", response_model=Comment, status_code=201)
+async def create_Comment(comment_in: CommentIn):
+    existing_post = find_post(comment_in.post_id)
+    if not existing_post:
+        raise HTTPException(status_code=404, detail="post not found")
+    data = comment_in.model_dump()
+    last_record_id = len(comment_table) + 1
+    new_comment = {**data, "id": last_record_id}  # correct id assignment
+    comment_table[last_record_id] = new_comment
+    return new_comment
